@@ -1,29 +1,17 @@
-FROM ubuntu:22.04
+FROM dferruzzo/rpi4-cross:v1.0
 
-ENV DEBIAN_FRONTEND=noninteractive
+# Argumentos para criar usuário com mesmo UID/GID do host
+ARG USER_ID=1000
+ARG GROUP_ID=1000
+ARG USERNAME=developer
 
-# Dependências básicas
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    cmake \
-    git \
-    pkg-config \
-    wget \
-    curl \
-    ca-certificates \
-    sudo \
-    vim \
-    python3 \
-    python3-pip \
-    crossbuild-essential-arm64 \
-    && rm -rf /var/lib/apt/lists/*
+# Criar grupo e usuário com mesmo UID/GID do host
+RUN groupadd -g ${GROUP_ID} ${USERNAME} && \
+    useradd -l -u ${USER_ID} -g ${USERNAME} -m -s /bin/bash ${USERNAME} && \
+    echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
-# Variáveis de ambiente do toolchain
-ENV CC=aarch64-linux-gnu-gcc
-ENV CXX=aarch64-linux-gnu-g++
-ENV AR=aarch64-linux-gnu-ar
-ENV LD=aarch64-linux-gnu-ld
-ENV STRIP=aarch64-linux-gnu-strip
+# Mudar para o usuário não-root
+USER ${USERNAME}
 
 WORKDIR /workspace
 
